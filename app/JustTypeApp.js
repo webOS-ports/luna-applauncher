@@ -40,7 +40,12 @@ enyo.kind({
 		this.composing = false;
 		this.keyboardJob = null;
 		window.addEventListener("focus", enyo.bind(this, "windowFocused"));
-		window.addEventListener("blur", enyo.bind(this, "cancelKeyboardJob"));
+		/*
+		 * For the same reason handleWindowDeActivated() does not run when Just
+		 * Type slides out, and it is what empties the search field. Losing the
+		 * focus is the only sign that Just Type was left.
+		 */
+		window.addEventListener("blur", enyo.bind(this, "windowBlurred"));
 	},
 
 	rendered: function() {
@@ -61,6 +66,11 @@ enyo.kind({
 		this.cancelKeyboardJob();
 		// After the focus event, once the focus it restores is in place.
 		this.keyboardJob = setTimeout(enyo.bind(this, "askForKeyboard"), 0);
+	},
+
+	windowBlurred: function() {
+		this.cancelKeyboardJob();
+		this.$.justType.justTypeHidden();
 	},
 
 	cancelKeyboardJob: function() {

@@ -143,7 +143,8 @@ enyo.kind({
 		this.$.searchField.$.input.hasNode().blur();
 	},
 	doSearch: function() {
-		if (this.filterText.length == 0) 
+		// The text may have been cleared while this search was still pending.
+		if (!this.filterText)
 			return;
 		this.$.tabControl.setShowing(true);
 		this.$.bottompane.selectViewByName("mainView");
@@ -183,11 +184,20 @@ enyo.kind({
 		enyo.$.justTypeApp.$.appLauncher.launchHelp();
 	},
 	
-	justTypeDeactivated: function() {
+	/*
+	 * Just Type went out of view: remember what was searched for and start
+	 * the next visit empty. The field keeps its focus, so the key that opens
+	 * Just Type the next time still lands in it.
+	 */
+	justTypeHidden: function() {
 		this.wasValidEmailOrWebString = false;
 		this.$.mainView.cleanup();
 		this.$.homeView.setSearchString(this.filterText);
 		this.clearSearchText();
+	},
+
+	justTypeDeactivated: function() {
+		this.justTypeHidden();
 		this.forceBlur();
 	},
 	
