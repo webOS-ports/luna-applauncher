@@ -508,6 +508,33 @@
 			assertEq(c, {blurs: 0, focuses: 0}, "blur and focus calls after the window lost the focus");
 		});
 
+	// Sliding Just Type out only takes the focus away, so that is when the
+	// search is put away: the next visit starts with an empty field.
+	test("leaving Just Type empties the field and keeps the search as a recent one", function() {
+		var node = app().searchNode();
+		return search("lauch").then(function() {
+			node.focus();
+			window.dispatchEvent(new FocusEvent("blur"));
+			assertEq(jt().$.searchField.getValue(), "", "text left in the field");
+			assertEq(jt().getFilterText(), undefined, "filter text");
+			assertEq(jt().$.bottompane.getViewName(), "homeView", "view shown");
+			assert(!jt().$.tabControl.getShowing(), "the tabs are still shown");
+			assert(jt().$.homeView.recentSearchStrings.indexOf("lauch") != -1, "the search was not kept as a recent one");
+			assert(document.activeElement === node, "the field lost the focus - the key that opens Just Type would be dropped");
+		});
+	});
+
+	test("leaving Just Type before the search started does not search afterwards", function() {
+		FakeBus.reset();
+		type("lauch");
+		window.dispatchEvent(new FocusEvent("blur"));
+		// Past the half second the search is held back for.
+		return new Promise(function(r) { setTimeout(r, 700); }).then(function() {
+			assertEq(jt().$.bottompane.getViewName(), "homeView", "view shown");
+			assert(!jt().$.tabControl.getShowing(), "the tabs came back");
+		});
+	});
+
 	test("every launch reached an installed app and nothing used the legacy open API", function() {
 		var all = FakeBus.allCalls;
 		var launches = all.filter(function(c) { return c.url == SAM_LAUNCH; });
