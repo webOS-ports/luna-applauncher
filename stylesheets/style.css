@@ -6,6 +6,8 @@
 
 body{
 	color: #ffffff;
+	/* the mean colour of bg.png: seen while the page grows back over the keyboard's place */
+	background-color: #3b4045;
 }
 /* Empty Data */
 .large-empty-icon {
