@@ -1,6 +1,7 @@
 {
 	"title": "Launcher",
 	"appmenu": "Just Type",
+	"appmenu": "Just Type",
 	"type": "web",
 	"main": "index.html",
 	"id": "com.palm.launcher",

@@ -42,10 +42,13 @@ enyo.kind({
 			}, 
 			{kind: "Control", name:"tabControl", showing:false, components: [
                         {kind: "RadioGroup", onclick: "tabClickHandler", components: [
+						// Empty ends, as on the TouchPad; only shown where there is room (style.css)
+						{className: "tab-end", disabled: true, value: 0},
                                 {label: $L('All'), name: 'rgAll', value: 1, disabled: false},
                                 {label: $L('Contacts'), name:'rgContacts', value: 2, disabled: false},
                                 {label: $L('Content'), name:'rgContent', value: 3, disabled: false},	
 								{label: $L('Actions'), name:'rgActions', value: 4, disabled: false},
+						{className: "tab-end", disabled: true, value: 5},
                         ]},
 	
                 ]
@@ -73,8 +76,6 @@ enyo.kind({
 		this.delayedDoSearch = Util.debounce(undefined, enyo.bind(this, "doSearch"), 0.5);
 		this.wasValidEmailOrWebString = false;
 		this.$.radioGroup.setValue(1);
-		this.$.searchField.applyStyle('margin-left', '2%');
-		this.$.searchField.applyStyle('margin-right', '2%');
 	},
 	loadLibraries: function() {
 		try {
@@ -137,7 +138,9 @@ enyo.kind({
 	
 	forceFocus: function() {
 		this.$.searchField.$.input.hasNode().focus();
-		this.$.bottompane.selectViewByName("homeView");
+		// Opening the application menu activates the window too: keep the results then.
+		if (!this.filterText)
+			this.$.bottompane.selectViewByName("homeView");
 	},
 	forceBlur: function() {
 		this.$.searchField.$.input.hasNode().blur();
