@@ -110,6 +110,11 @@ enyo.kind({
 	},
 	
 	handleWindowDeActivated: function() {
+		// Opening the application menu relaunches Just Type, which comes as a
+		// deactivation and an activation although it stays in view and keeps the
+		// focus. When it is really left, windowBlurred() empties it.
+		if (document.hasFocus())
+			return;
 		this.$.justType.justTypeDeactivated();
 	}
 	            

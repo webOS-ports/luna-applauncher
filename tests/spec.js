@@ -535,6 +535,36 @@
 		});
 	});
 
+	// Opening the application menu relaunches Just Type: the window is
+	// deactivated and activated again without ever losing the focus.
+	test("opening the application menu keeps the search", function() {
+		var hasFocus = document.hasFocus;
+		document.hasFocus = function() { return true; };
+		return search("memo").then(function() {
+			return waitFor(function() { return jt().$.bottompane.getViewName() == "mainView"; }, "the results");
+		}).then(function() {
+			app().handleWindowDeActivated();
+			app().handleWindowActivate();
+			assertEq(jt().$.searchField.getValue(), "memo", "text in the field");
+			assertEq(jt().$.bottompane.getViewName(), "mainView", "view shown");
+			assert(jt().$.tabControl.getShowing(), "the tabs are gone");
+		}).finally(function() { document.hasFocus = hasFocus; });
+	});
+
+	// webOS 3's sizes from the TouchPad's width on, the full width below it.
+	test("the field and the tabs fit the screen", function() {
+		return search("lauch").then(function() {
+			var w = document.documentElement.clientWidth, tablet = window.innerWidth >= 768;
+			var box = function(c) { return c.hasNode().getBoundingClientRect(); };
+			var field = box(jt().$.searchField), all = box(jt().$.rgAll), actions = box(jt().$.rgActions);
+			var near = function(a, b, what) { assert(Math.abs(a - b) <= 1, what + ": expected " + b + ", got " + a); };
+			near(field.left + field.right, w, "middle of the field, doubled");
+			near(field.width, tablet ? 570 : w * 0.96, "width of the field");
+			near(all.width, tablet ? w / 6 : w / 4, "width of a tab");
+			near(all.left + actions.right, w, "middle of the tabs, doubled");
+		});
+	});
+
 	test("every launch reached an installed app and nothing used the legacy open API", function() {
 		var all = FakeBus.allCalls;
 		var launches = all.filter(function(c) { return c.url == SAM_LAUNCH; });

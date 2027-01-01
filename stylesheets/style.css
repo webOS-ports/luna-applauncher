@@ -38,7 +38,7 @@ body{
 }
 .enyo-input, .enyo-input.enyo-input-focus {
 	-webkit-border-image: url(../images/roundedbox.png) 18 18 17 18 repeat repeat;
-	margin: 13px auto;
+	margin: 13px 2%;
 /*
 	Alternative value that seems to work:
 	-webkit-border-image: url(../images/roundedbox.png) 14 20;
@@ -77,6 +77,26 @@ body{
 	text-shadow: #000000 1px 1px 1px;
 	text-transform: uppercase;
 	padding: 15px 0 13px 0;
+}
+.tab-end {
+	display: none;
+}
+/* From the TouchPad's width on: webOS 3's own sizes. The field is as large, and
+ * in the same place, as the one on the card view that opens Just Type. */
+@media (min-width: 768px) {
+	.enyo-input, .enyo-input.enyo-input-focus {
+		width: 570px;
+		margin: 13px auto;
+	}
+	.enyo-input > .enyo-input-spacing {
+		padding: 0;
+	}
+	.enyo-group, .enyo-group.labeled {
+		width: 708px;
+	}
+	.enyo-radiobutton.tab-end {
+		display: block;
+	}
 }
 .empty-text, .noresult {
 	text-align: center;
